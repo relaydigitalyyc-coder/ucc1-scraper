@@ -2,11 +2,11 @@
 # Feed unenriched leads to Cloudflare Worker, import phones back.
 # Runs from cron after each VPS scrape.
 
-set -e
+set -euo pipefail
 cd /opt/ucc1-scraper
 
-WORKER_URL="https://ucc1-enricher.erhazeariel.workers.dev"
-SECRET="${WORKER_SECRET:-dev-secret}"
+WORKER_URL="${WORKER_URL:-https://ucc1-enricher.erhazeariel.workers.dev}"
+: "${WORKER_SECRET:?Set WORKER_SECRET before running enrichment}"
 LIMIT="${1:-50}"
 
 echo "=== CF Worker Enrichment ==="
@@ -29,9 +29,9 @@ asyncio.run(main())
 "
 
 # 2. POST to Cloudflare Worker
-curl -s -X POST "$WORKER_URL" \
+curl --fail-with-body --silent --show-error -X POST "$WORKER_URL" \
   -H "Content-Type: application/json" \
-  -H "X-Worker-Secret: $SECRET" \
+  -H "X-Worker-Secret: $WORKER_SECRET" \
   -d @data/cf_batch.json \
   -o data/cf_response.json
 
@@ -52,6 +52,6 @@ async def main():
     await db.close()
     print(f'Imported {found} phones')
     stats = data.get('stats', {})
-    print(f'Total: {stats.get(\"total\",0)}, Hit rate: {stats.get(\"hit_rate\",0)}%, Time: {stats.get(\"elapsed_ms\",0)}ms')
+    print(f'Total: {stats.get(\"total\",0)}, Hit rate: {stats.get(\"hit_rate\",0)}%')
 asyncio.run(main())
 "
