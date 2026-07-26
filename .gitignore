@@ -14,3 +14,9 @@ data/exports/
 .gstack/
 dashboard/data/*.json
 dashboard/data/*.csv
+
+# Local credentials and API keys
+.env*
+.dev.vars*
+!.env.example
+!.dev.vars.example

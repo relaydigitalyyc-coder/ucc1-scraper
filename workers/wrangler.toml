@@ -2,14 +2,13 @@ name = "ucc1-enricher"
 compatibility_date = "2026-07-17"
 main = "enrich-worker.js"
 
-# Trigger every 15 minutes
+# This Worker is called by scripts/enrich-cf-worker.sh.
+# The previous scheduled handler only logged a message and did not enrich leads.
 [triggers]
-crons = ["*/15 * * * *"]
+crons = []
 
-# Environment variables — set via `npx wrangler secret put`
-[vars]
-WORKER_SECRET = "dev-secret"
-
-# Uncomment and set:
-# npx wrangler secret put GOOGLE_PLACES_API_KEY
-# npx wrangler secret put OPENCORPORATES_API_KEY
+# Configure encrypted values with:
+#   npx wrangler secret put WORKER_SECRET
+#   npx wrangler secret put GOOGLE_PLACES_API_KEY
+[secrets]
+required = [ "WORKER_SECRET", "GOOGLE_PLACES_API_KEY" ]
