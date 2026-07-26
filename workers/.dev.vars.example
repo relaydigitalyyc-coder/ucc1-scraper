@@ -1,0 +1,4 @@
+# Copy this file to workers/.dev.vars for local development.
+# Never commit real secret values.
+WORKER_SECRET=
+GOOGLE_PLACES_API_KEY=
